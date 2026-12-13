@@ -22,7 +22,6 @@
             width: 100%; height: 100%;
             z-index: 1;
         }
-        /* Nền tuyết dưới đáy */
         .snow-ground {
             position: absolute;
             bottom: 0; left: 0;
@@ -36,7 +35,7 @@
         .passcode-box {
             position: relative;
             z-index: 10;
-            background: rgba(15, 23, 42, 0.75);
+            background: rgba(15, 23, 42, 0.78);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.15);
             padding: 28px 24px;
@@ -81,38 +80,37 @@
         .key.empty { border: none; background: transparent; cursor: default; }
         .key.del { font-size: 14px; color: #f87171; }
 
-        /* Dòng nhắc bấm vào cây thông */
         .hint-text {
             position: absolute;
-            bottom: 55px;
+            bottom: 58px;
             z-index: 5;
-            font-size: 13px;
-            color: rgba(255, 255, 255, 0.75);
-            letter-spacing: 0.5px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
             opacity: 0;
             transition: opacity 1s ease;
             pointer-events: none;
-            text-shadow: 0 0 8px rgba(255,255,255,0.5);
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
         }
         .hint-text.visible { opacity: 1; animation: pulse 2s infinite; }
 
-        /* Hộp thư chúc mừng */
+        /* Hộp thư chúc mừng xếp hình cây thông */
         .letter-modal {
             position: absolute;
             z-index: 20;
-            width: 90%;
-            max-width: 440px;
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(74, 222, 128, 0.3);
-            border-radius: 18px;
-            padding: 28px 24px;
+            width: 92%;
+            max-width: 480px;
+            background: rgba(11, 18, 33, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            border-radius: 22px;
+            padding: 26px 20px;
             text-align: center;
-            box-shadow: 0 0 30px rgba(74, 222, 128, 0.15);
+            box-shadow: 0 0 40px rgba(74, 222, 128, 0.2);
             opacity: 0;
             transform: translateY(20px) scale(0.95);
             pointer-events: none;
-            transition: all 0.6s ease;
+            transition: all 0.5s ease;
         }
         .letter-modal.show {
             opacity: 1;
@@ -120,26 +118,51 @@
             pointer-events: auto;
         }
         .letter-title {
-            font-size: 20px;
-            font-weight: 600;
+            font-size: 21px;
+            font-weight: 700;
             color: #fde047;
             margin-bottom: 14px;
+            text-shadow: 0 0 10px rgba(253, 224, 71, 0.3);
         }
-        .letter-content {
-            font-size: 15px;
-            line-height: 1.65;
-            color: #e2e8f0;
-            min-height: 90px;
+        .tree-text-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 230px;
             margin-bottom: 20px;
-            white-space: pre-line;
+        }
+        .tree-star {
+            font-size: 22px;
+            line-height: 1;
+            margin-bottom: 2px;
+            filter: drop-shadow(0 0 8px #fde047);
+        }
+        .tree-line {
+            font-size: 13.5px;
+            line-height: 1.35;
+            color: #86efac;
+            text-shadow: 0 0 8px rgba(74, 222, 128, 0.35);
+            white-space: pre;
+            letter-spacing: 0.3px;
+        }
+        .tree-line:nth-child(even) {
+            color: #f8fafc;
+        }
+        .tree-trunk {
+            margin-top: 4px;
+            font-size: 14px;
+            color: #fbbf24;
+            letter-spacing: 2px;
         }
         .close-btn {
             background: #22c55e;
             color: #052e16;
             border: none;
-            padding: 8px 24px;
+            padding: 9px 28px;
             border-radius: 20px;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 14px;
             cursor: pointer;
             transition: transform 0.2s, background 0.2s;
@@ -147,7 +170,7 @@
         .close-btn:hover { background: #4ade80; transform: scale(1.05); }
 
         @keyframes pulse {
-            0%, 100% { opacity: 0.5; }
+            0%, 100% { opacity: 0.6; }
             50% { opacity: 1; }
         }
     </style>
@@ -184,23 +207,34 @@
 
     <div class="hint-text" id="hintText">Chạm vào cây thông nhé ✨</div>
 
-    <!-- Hộp lời chúc -->
+    <!-- Hộp lời chúc hình cây thông -->
     <div class="letter-modal" id="letterModal">
         <div class="letter-title" id="letterTitle">Chào Công Chúa</div>
-        <div class="letter-content" id="letterContent"></div>
+        <div class="tree-text-container" id="treeTextContainer"></div>
         <button class="close-btn" onclick="closeLetter()">Đóng</button>
     </div>
 
-    <!-- Nhạc nền Jingle Bells (Bạn có thể thay bằng link file .mp3 của bạn) -->
     <audio id="bgMusic" loop>
         <source src="https://actions.google.com/sounds/v1/holidays/jingle_bells_instrumental.ogg" type="audio/ogg">
     </audio>
 
     <script>
         // ================= CẤU HÌNH TÙY CHỈNH =================
-        const CORRECT_PASS = "2512"; // Mật khẩu mở khóa (4 chữ số)
+        const CORRECT_PASS = "2512"; // Mật khẩu 4 chữ số
         const WISH_TITLE = "Chào Công Chúa";
-        const WISH_TEXT = "Noel này chẳng ước gì cao sang, chỉ mong những mùa đông sau này, mỗi khi lạnh đến, người bên cạnh em vẫn luôn là anh. Chúc em một Giáng sinh an lành, ấm áp và luôn rạng rỡ như ánh sao trên đỉnh cây thông kia nhé! 🎄✨";
+
+        // Các dòng chữ xếp từ ngắn (đỉnh cây) đến dài (đáy cây) tạo hình cây thông Noel:
+        const TREE_WISH_LINES = [
+            "Noel này",
+            "chẳng ước gì",
+            "cao sang, chỉ mong",
+            "những mùa đông sau này,",
+            "mỗi khi trời trở lạnh đến,",
+            "người bên cạnh em vẫn luôn là anh.",
+            "Chúc em một mùa Giáng sinh an lành,",
+            "ấm áp, hạnh phúc và luôn rạng rỡ như",
+            "ánh sao sáng trên đỉnh cây thông kia nhé! ✨"
+        ];
         // ======================================================
 
         let currentInput = "";
@@ -212,7 +246,7 @@
         const passcodeBox = document.getElementById('passcodeBox');
         const hintText = document.getElementById('hintText');
         const letterModal = document.getElementById('letterModal');
-        const letterContent = document.getElementById('letterContent');
+        const treeTextContainer = document.getElementById('treeTextContainer');
         const bgMusic = document.getElementById('bgMusic');
 
         document.getElementById('letterTitle').innerText = WISH_TITLE;
@@ -255,25 +289,52 @@
         function unlockScene() {
             isUnlocked = true;
             passcodeBox.classList.add('hidden');
-            bgMusic.play().catch(() => {}); // Phát nhạc khi người dùng tương tác
+            bgMusic.play().catch(() => {});
             setTimeout(() => {
                 hintText.classList.add('visible');
             }, 2200);
         }
 
-        // Hiệu ứng gõ chữ trong hộp thư
+        // Hiệu ứng gõ chữ từng tầng tạo hình cây thông
         let typingTimer;
         function openLetter() {
             if (!isUnlocked) return;
             letterModal.classList.add('show');
-            letterContent.innerText = "";
+            treeTextContainer.innerHTML = '<div class="tree-star">⭐</div>';
             clearInterval(typingTimer);
-            let i = 0;
+
+            const lineElements = TREE_WISH_LINES.map(() => {
+                const div = document.createElement('div');
+                div.className = 'tree-line';
+                treeTextContainer.appendChild(div);
+                return div;
+            });
+
+            const trunk = document.createElement('div');
+            trunk.className = 'tree-trunk';
+            trunk.textContent = '🎁 🪵 🎁';
+            trunk.style.opacity = '0';
+            trunk.style.transition = 'opacity 0.5s';
+            treeTextContainer.appendChild(trunk);
+
+            let lineIdx = 0;
+            let charIdx = 0;
+
             typingTimer = setInterval(() => {
-                letterContent.innerText += WISH_TEXT.charAt(i);
-                i++;
-                if (i >= WISH_TEXT.length) clearInterval(typingTimer);
-            }, 40);
+                if (lineIdx >= TREE_WISH_LINES.length) {
+                    trunk.style.opacity = '1';
+                    clearInterval(typingTimer);
+                    return;
+                }
+                const currentLineText = TREE_WISH_LINES[lineIdx];
+                lineElements[lineIdx].textContent += currentLineText.charAt(charIdx);
+                charIdx++;
+
+                if (charIdx >= currentLineText.length) {
+                    lineIdx++;
+                    charIdx = 0;
+                }
+            }, 35);
         }
 
         function closeLetter() {
@@ -292,7 +353,6 @@
         window.addEventListener('resize', resize);
         resize();
 
-        // 1. Hạt tuyết rơi
         const snowflakes = Array.from({ length: 130 }, () => ({
             x: Math.random() * width,
             y: Math.random() * height,
@@ -301,13 +361,12 @@
             speedX: Math.random() * 0.6 - 0.3
         }));
 
-        // 2. Các hạt ánh sáng tạo thành cây thông
         const treeParticles = [];
         const particleCount = 650;
         const colors = ['#22c55e', '#4ade80', '#16a34a', '#fde047', '#f87171', '#38bdf8', '#ffffff'];
 
         for (let i = 0; i < particleCount; i++) {
-            const progress = Math.random(); // 0 (đỉnh) -> 1 (đáy)
+            const progress = Math.random();
             const angle = Math.random() * Math.PI * 2;
             const maxRadius = progress * 135;
             const radius = Math.sqrt(Math.random()) * maxRadius;
@@ -317,16 +376,13 @@
                 radius,
                 size: Math.random() * 2.6 + 1.2,
                 color: colors[Math.floor(Math.random() * colors.length)],
-                blinkSpeed: Math.random() * 0.05 + 0.02,
                 phase: Math.random() * Math.PI * 2
             });
         }
 
-        // 3. Bướm phát sáng bay quanh cây
         const butterflies = Array.from({ length: 7 }, (_, i) => ({
             angle: (i / 7) * Math.PI * 2,
             radiusX: 110 + Math.random() * 70,
-            radiusY: 40 + Math.random() * 40,
             yOffset: -80 - Math.random() * 160,
             speed: 0.012 + Math.random() * 0.01,
             wingPhase: Math.random() * Math.PI,
@@ -363,11 +419,9 @@
             ctx.fillStyle = color;
             ctx.shadowBlur = 12;
             ctx.shadowColor = color;
-            // Cánh trái
             ctx.beginPath();
             ctx.ellipse(-wingSpan * 0.5, 0, wingSpan, 5, -0.3, 0, Math.PI * 2);
             ctx.fill();
-            // Cánh phải
             ctx.beginPath();
             ctx.ellipse(wingSpan * 0.5, 0, wingSpan, 5, 0.3, 0, Math.PI * 2);
             ctx.fill();
@@ -379,7 +433,6 @@
             ctx.clearRect(0, 0, width, height);
             time += 0.03;
 
-            // Vẽ tuyết rơi
             ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
             snowflakes.forEach(s => {
                 s.y += s.speedY;
@@ -390,7 +443,6 @@
                 ctx.fill();
             });
 
-            // Khi đã mở khóa: Hiện cây thông và bướm
             if (isUnlocked) {
                 if (treeAlpha < 1) treeAlpha += 0.015;
                 if (treeScale < 1) treeScale += (1 - treeScale) * 0.04;
@@ -402,7 +454,6 @@
                 ctx.save();
                 ctx.globalAlpha = treeAlpha;
 
-                // Hộp quà dưới gốc cây
                 const gifts = [
                     { x: -45, w: 28, h: 24, c: '#ef4444' },
                     { x: 20, w: 32, h: 26, c: '#3b82f6' },
@@ -415,7 +466,6 @@
                     ctx.fillRect(centerX + g.x + g.w / 2 - 2, baseY - g.h, 4, g.h);
                 });
 
-                // Hạt sáng tạo thành tán cây thông xoay nhẹ
                 treeParticles.forEach(p => {
                     const currentAngle = p.angle + time * 0.35;
                     const px = centerX + Math.cos(currentAngle) * p.radius * treeScale;
@@ -429,11 +479,9 @@
                     ctx.fill();
                 });
 
-                // Ngôi sao trên đỉnh cây
                 ctx.globalAlpha = treeAlpha;
                 drawStar(centerX, baseY - treeHeight - 5, 5, 14 * treeScale, 6 * treeScale);
 
-                // Đàn bướm phát sáng bay xung quanh
                 butterflies.forEach(b => {
                     b.angle += b.speed;
                     b.wingPhase += 0.25;
@@ -450,7 +498,6 @@
         }
         animate();
 
-        // Click vào vùng cây thông để mở thư
         canvas.addEventListener('click', (e) => {
             if (!isUnlocked) return;
             const centerX = width / 2;
